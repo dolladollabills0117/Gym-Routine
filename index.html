@@ -70,6 +70,11 @@ textarea{width:100%;min-height:180px;padding:10px;border:1px solid var(--line);b
 .group-head{background:none;color:var(--fg);border:1px solid var(--line);width:100%;text-align:left;padding:10px 12px;border-radius:8px;font-weight:600}
 .subs{list-style:none;margin:6px 0 0;padding:0 0 0 8px;width:100%}
 .sub{border-top:1px solid var(--line);padding:2px 0}
+.card > .head, .card > h3{cursor:pointer;user-select:none}
+.card > .head::after, .card > h3::after{content:" \25BE";color:var(--muted);font-size:.8em;margin-left:6px}
+.card.collapsed > .head::after, .card.collapsed > h3::after{content:" \25B8"}
+.card.collapsed > *:not(.head):not(h3){display:none}
+.card.collapsed{padding-bottom:12px}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (prefers-reduced-motion: reduce){.bar i{transition:none}}
 </style>
@@ -571,6 +576,14 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
     save();
     ta.value = '';
     renderNotes();
+  });
+
+  // Tap any card heading to collapse or expand that card
+  document.addEventListener('click', function(e){
+    var t = e.target.closest ? e.target.closest('.card > .head, .card > h3') : null;
+    if (!t) return;
+    if (e.target.closest('button,select,input,textarea,label,a')) return;
+    t.parentNode.classList.toggle('collapsed');
   });
 
   buildDays();
