@@ -90,6 +90,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <section class="card">
   <h3>History</h3>
   <p class="tip" style="margin-top:0">Every check and uncheck is kept here with its date and time, newest first.</p>
+  <div id="sessions"></div>
   <div class="hist" id="history"></div>
 </section>
 
@@ -214,7 +215,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
     ]}
   ];
 
-  var store = { log: [], weights: {}, best: {}, prs: [], phase: 0, phaseStart: null };
+  var store = { log: [], weights: {}, best: {}, prs: [], sessions: [], phase: 0, phaseStart: null };
   try {
     var saved = JSON.parse(localStorage.getItem(KEY) || "null");
     if (saved && saved.log) store = Object.assign(store, saved);
@@ -344,6 +345,12 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
         ul.appendChild(li);
       });
       sec.appendChild(ul);
+      var sb = document.createElement('button');
+      sb.type = 'button';
+      sb.className = 'save-day';
+      sb.textContent = 'Save day';
+      sb.style.marginTop = '10px';
+      sec.appendChild(sb);
       daysEl.appendChild(sec);
     });
     refreshCards();
@@ -445,6 +452,22 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
     document.getElementById('export').value = lines.join('\n');
   }
 
+  // Save day: log one dated session summary for that day card
+  daysEl.addEventListener('click', function(ev){
+    var b = ev.target.closest ? ev.target.closest('.save-day') : null;
+    if (!b) return;
+    var sec = b.closest('section');
+    var when = sec.querySelector('.when').value;
+    var at = when ? new Date(when).toISOString() : new Date().toISOString();
+    var boxes = sec.querySelectorAll('input[type=checkbox]');
+    var doneLabels = [];
+    boxes.forEach(function(c){ if (c.checked) doneLabels.push(c.dataset.label); });
+    store.sessions.push({ day: sec.dataset.day, at: at, done: doneLabels.length, total: boxes.length, items: doneLabels });
+    save(); renderSessions(); buildExport();
+    b.textContent = 'Saved';
+    setTimeout(function(){ b.textContent = 'Save day'; }, 1500);
+  });
+
   // Checks and weights, delegated from the day cards
   daysEl.addEventListener('change', function(ev){
     var t = ev.target;
@@ -493,7 +516,18 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
     } catch (e) { btn.textContent = 'Select and copy above'; }
   });
 
+  function renderSessions(){
+    var box = document.getElementById('sessions');
+    if (!store.sessions || !store.sessions.length) { box.innerHTML = ''; return; }
+    var html = '<h3>Saved sessions</h3>';
+    store.sessions.slice().reverse().forEach(function(s){
+      html += '<div class="prline"><span><b>' + escapeHtml(s.day) + '</b><br><span style="color:var(--muted)">' + escapeHtml(s.done + ' of ' + s.total + ' done') + '</span></span><span style="color:var(--muted)">' + fmt(s.at) + '</span></div>';
+    });
+    box.innerHTML = html;
+  }
+
   buildDays();
+  renderSessions();
   renderPhase();
   renderPRs();
   renderHistory();
