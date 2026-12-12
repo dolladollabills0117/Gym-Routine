@@ -227,7 +227,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
     ]}
   ];
 
-  var store = { log: [], weights: {}, best: {}, prs: [], sessions: [], diff: {}, notes: [], phase: 0, phaseStart: null };
+  var store = { log: [], weights: {}, best: {}, prs: [], sessions: [], resetAt: {}, diff: {}, notes: [], phase: 0, phaseStart: null };
   try {
     var saved = JSON.parse(localStorage.getItem(KEY) || "null");
     if (saved && saved.log) store = Object.assign(store, saved);
@@ -382,7 +382,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 
   function checkedState(){
     var s = {};
-    store.log.forEach(function(e){ s[e.id] = e.action === 'checked'; });
+    store.log.forEach(function(e){
+      var r = store.resetAt && store.resetAt[e.day];
+      if (r && new Date(e.at) <= new Date(r)) return;
+      s[e.id] = e.action === 'checked';
+    });
     return s;
   }
 
@@ -489,8 +493,18 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
     var rated = [];
     sec.querySelectorAll('select.ediff').forEach(function(d){
       if (d.value) rated.push(d.closest('li').querySelector('.txt').textContent + ': ' + d.value);
+      delete store.diff[d.dataset.d];
+      d.value = '';
     });
-    store.sessions.push({ day: sec.dataset.day, at: at, done: doneLabels.length, total: boxes.length, items: doneLabels, rated: rated });
+    var weights = [];
+    sec.querySelectorAll('input.wt').forEach(function(w){
+      if (w.value) weights.push(w.closest('li').querySelector('.txt').textContent + ': ' + w.value + ' lb');
+      delete store.weights[w.dataset.w];
+      w.value = '';
+    });
+    store.sessions.push({ day: sec.dataset.day, at: at, done: doneLabels.length, total: boxes.length, items: doneLabels, rated: rated, weights: weights });
+    store.resetAt[sec.dataset.day] = new Date().toISOString();
+    refreshCards();
     save(); renderSessions(); buildExport();
     b.textContent = 'Saved';
     setTimeout(function(){ b.textContent = 'Save day'; }, 1500);
@@ -549,12 +563,35 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
     } catch (e) { btn.textContent = 'Select and copy above'; }
   });
 
+  function weekStart(iso){
+    var d = new Date(iso);
+    var offset = (d.getDay() + 6) % 7;
+    d.setHours(0, 0, 0, 0);
+    d.setDate(d.getDate() - offset);
+    return d;
+  }
   function renderSessions(){
     var box = document.getElementById('sessions');
     if (!store.sessions || !store.sessions.length) { box.innerHTML = ''; return; }
-    var html = '<h3>Saved sessions</h3>';
-    store.sessions.slice().reverse().forEach(function(s){
-      html += '<div class="prline"><span><b>' + escapeHtml(s.day) + '</b><br><span style="color:var(--muted)">' + escapeHtml(s.done + ' of ' + s.total + ' done') + '</span></span><span style="color:var(--muted)">' + fmt(s.at) + '</span></div>';
+    var weeks = {}, order = [];
+    store.sessions.forEach(function(s){
+      var ws = weekStart(s.at);
+      var k = ws.toISOString();
+      if (!weeks[k]) { weeks[k] = { start: ws, list: [] }; order.push(k); }
+      weeks[k].list.push(s);
+    });
+    var html = '<h3>Weekly progress</h3>';
+    order.slice().reverse().forEach(function(k){
+      var w = weeks[k];
+      var done = 0, total = 0;
+      w.list.forEach(function(s){ done += s.done; total += s.total; });
+      html += '<div class="day-title">Week of ' + w.start.toLocaleDateString('en-US', { month:'short', day:'numeric' }) + ' · ' + w.list.length + ' session' + (w.list.length === 1 ? '' : 's') + ' · ' + done + ' of ' + total + ' done</div>';
+      w.list.slice().reverse().forEach(function(s){
+        var extra = '';
+        if (s.weights && s.weights.length) extra += '<br><span style="color:var(--muted)">Weights: ' + escapeHtml(s.weights.join(', ')) + '</span>';
+        if (s.rated && s.rated.length) extra += '<br><span style="color:var(--muted)">Rated: ' + escapeHtml(s.rated.join(', ')) + '</span>';
+        html += '<div class="prline" style="display:block"><b>' + escapeHtml(s.day) + '</b> · ' + escapeHtml(s.done + ' of ' + s.total + ' done') + ' · <span style="color:var(--muted)">' + fmt(s.at) + '</span>' + extra + '</div>';
+      });
     });
     box.innerHTML = html;
   }
