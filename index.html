@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Baddie Routine</title>
+<style>
+:root{
+  /* Layout: phase card and PR card at top, three machine-only day cards, then history and export */
+  --bg:#f6f3ee; --card:#ffffff; --fg:#22201c; --muted:#6b665c; --line:#e4dfd5;
+  --accent:#b5572b; --accent-soft:#f3e1d6; --done:#8a8478;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#171614; --card:#221f1b; --fg:#f1ece4; --muted:#a39c90; --line:#3a352e;
+    --accent:#e08a5c; --accent-soft:#3a2a20; --done:#7c766b; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#171614; --card:#221f1b; --fg:#f1ece4; --muted:#a39c90; --line:#3a352e;
+  --accent:#e08a5c; --accent-soft:#3a2a20; --done:#7c766b; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 "Inter",system-ui,-apple-system,sans-serif;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-top:max(16px,env(safe-area-inset-top,0px));padding-bottom:40px}
+h1{font-family:"Space Grotesk",system-ui,sans-serif;font-size:1.6rem;margin:0 0 4px;text-wrap:balance}
+h3{font-family:"Space Grotesk",system-ui,sans-serif;font-size:1.05rem;margin:0 0 8px}
+.sub{color:var(--muted);margin:0 0 20px;font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 16px;min-width:0}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h2{font-family:"Space Grotesk",system-ui,sans-serif;font-size:1.1rem;margin:0}
+.count{font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.bar{height:6px;background:var(--line);border-radius:6px;margin:10px 0 12px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+.when-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 6px;font-size:.85rem;color:var(--muted)}
+input[type=datetime-local]{padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font:inherit;font-size:.9rem;max-width:100%}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:4px 0;flex-wrap:wrap}
+li:first-child{border-top:0}
+li label{flex:1;display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer;padding:6px 0;min-width:0}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent);flex:0 0 auto;margin:0}
+.txt{transition:color .15s}
+.done .txt{color:var(--done);text-decoration:line-through}
+.wt{width:74px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font:inherit;font-size:.9rem;text-align:center}
+.wt::placeholder{color:var(--muted)}
+.hist{font-size:.9rem}
+.day-title{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:14px 0 4px}
+.entry{display:flex;gap:10px;border-top:1px solid var(--line);padding:6px 0;min-width:0}
+.entry:first-of-type{border-top:0}
+.time{flex:0 0 auto;color:var(--muted);font-variant-numeric:tabular-nums;min-width:72px}
+.ev{flex:1;min-width:0;overflow-wrap:anywhere}
+.ev b{font-weight:600}
+.tag{font-size:.75rem;padding:1px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);white-space:nowrap;align-self:flex-start}
+.tag.off{background:var(--line);color:var(--muted)}
+button{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:10px 14px;font:inherit;font-size:.9rem;cursor:pointer}
+button.ghost{background:none;border:1px solid var(--line);color:var(--muted)}
+button:hover{filter:brightness(1.05)}
+textarea{width:100%;min-height:180px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font:13px/1.45 ui-monospace,Menlo,monospace;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tip{color:var(--muted);font-size:.85rem;margin:8px 0 0}
+.how{background:none;border:1px solid var(--line);color:var(--accent);padding:6px 10px;font-size:.8rem;flex:0 0 auto}
+.info{flex:0 0 100%;margin:4px 0 8px;padding:10px 12px;border-radius:10px;background:var(--accent-soft);color:var(--fg);font-size:.9rem;line-height:1.5}
+.info[hidden]{display:none}
+.pr{font-size:.75rem;padding:1px 8px;border-radius:999px;background:var(--accent);color:#fff;white-space:nowrap}
+.prline{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:6px 0;font-size:.9rem}
+.prline:first-child{border-top:0}
+.group-head{background:none;color:var(--fg);border:1px solid var(--line);width:100%;text-align:left;padding:10px 12px;border-radius:8px;font-weight:600}
+.subs{list-style:none;margin:6px 0 0;padding:0 0 0 8px;width:100%}
+.sub{border-top:1px solid var(--line);padding:2px 0}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion: reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<h1>Glute Strength Routine</h1>
+<p class="sub">Machines only. Start each lift at a weight you can finish with about 2 reps left, and add weight when every set feels easy. Tick each exercise when you finish it.</p>
+
+<section class="card" id="phase"></section>
+<div id="days"></div>
+
+<section class="card">
+  <h3>Personal records</h3>
+  <p class="tip" style="margin-top:0">A PR is any weight higher than your previous best on that lift.</p>
+  <div id="prs"></div>
+</section>
+
+<section class="card">
+  <h3>History</h3>
+  <p class="tip" style="margin-top:0">Every check and uncheck is kept here with its date and time, newest first.</p>
+  <div class="hist" id="history"></div>
+</section>
+
+<section class="card">
+  <h3>Export</h3>
+  <p class="tip" style="margin-top:0">Copy your full history as text, then paste it into Notes or a message to keep it.</p>
+  <textarea id="export" readonly></textarea>
+  <div class="row">
+    <button id="copy">Copy export</button>
+    <button class="ghost" id="refresh">Refresh export</button>
+  </div>
+</section>
+
+<script>
+(function(){
+  var KEY = "glute-routine-history-v2";
+  var DAYS = ["Day 1: Lower body + core", "Day 2: Upper body + core", "Day 3: Glutes + legs + core"];
+  var DAYPFX = ["d1-", "d2-", "d3-"];
+  var OVER = [
+    "About 35 minutes. Heavier hip and leg machine work, with core to keep your waist steady. Rest 60 to 90 seconds between sets.",
+    "About 35 minutes. Back, chest and shoulders, plus core. Keep the pace controlled on rows and pulldowns.",
+    "About 35 minutes. Lighter glute and leg machine work, then an easy walk to finish."
+  ];
+
+  var WARM = "An easy walk at a pace where you can still talk in full sentences. It warms up your hips and legs before lifting.";
+  var DEADBUG = "Lie on your back, arms reaching to the ceiling, knees bent over your hips. Press your lower back gently toward the floor. Slowly extend one arm overhead and the opposite leg toward the floor, keeping your back still. Return and switch sides. Breathe out on the way out.";
+  var PLANK = "On your knees, forearm or hand under your shoulder, body in a straight line from head to knees. Lift your hips so your side is long. Hold for the time listed, then switch sides.";
+  var STRETCH = "Hold each stretch 20 to 30 seconds and breathe slowly. Focus on hip flexors, hamstrings, glutes and calves.";
+  var HOWS = {
+    warm: WARM,
+    hipthrust: "Sit with your upper back against the pad and the pad across your hips, feet flat about hip width. Drive through your heels and squeeze your glutes to lift the pad until your hips are level with your knees and shoulders. Pause one second, then lower with control.",
+    legpress: "Sit with your back flat against the pad and feet about hip width on the platform. Lower the platform until your knees are around 90 degrees, keeping your lower back in contact with the pad. Press through your whole foot to straighten, without locking your knees.",
+    legext: "Sit with your back against the pad and the pad just above your ankles. Straighten your legs slowly, pause briefly at the top, then lower with control. Do not let the weight slam down.",
+    legcurl: "Lie face down on the leg curl machine with the pad just above your heels. Curl your heels toward your glutes, pause, then return slowly. Keep your hips pressed down and avoid lifting them off the pad.",
+    seatedcurl: "Sit with your back against the pad and the pad across your lower thighs. Curl the pad down toward your knees, pause, then return slowly. Keep your back relaxed against the seat.",
+    abduction: "Sit upright in the hip abduction machine with your back against the pad. Push your knees outward against the pads, pause briefly, then return slowly without letting the weight slam.",
+    deadbug: DEADBUG,
+    stretch: STRETCH,
+    row: "Sit tall with your chest up and grip the handle. Pull toward your belly button, squeezing your shoulder blades together. Pause, then return slowly until your arms are straight, without rounding your back.",
+    chestrow: "Sit with your chest against the pad and grip the handles. Pull back toward your sides, squeezing your shoulder blades together. Pause, then return slowly until your arms are straight.",
+    press: "Sit with your back flat against the pad and handles at chest height. Press the handles forward until your arms are almost straight, then return slowly until your elbows are just behind your shoulders. Keep your shoulders down.",
+    fly: "Sit with your back and forearms against the pads. Bring the pads together in front of your chest, pause, then open slowly until you feel a stretch across your chest. Keep your elbows softly bent.",
+    pulldown: "Sit with your thighs under the pad. Grip the bar and pull it down to your upper chest, driving your elbows down and back. Return slowly without shrugging your shoulders.",
+    pallof: "Stand sideways to a cable machine at chest height, holding the handle at your chest. Press it straight out in front of you, hold 2 seconds while resisting the pull to the side, then bring it back. Keep hips and shoulders square. Do one side, then the other.",
+    hollow: "Lie on your back with arms overhead and legs straight. Press your lower back into the floor and lift your shoulders and legs a few inches. Hold steady. Bend your knees if your back starts to arch.",
+    kickback: "Set up on the glute kickback machine facing the pad, supporting yourself with your hands. Keep your core braced and your back flat. Push one leg straight back, squeezing your glute at the top, then return slowly. Do one leg, then switch.",
+    bird: "On hands and knees with your back flat. Extend one arm forward and the opposite leg back, keeping your hips level. Hold briefly, return, and switch sides. Move slowly.",
+    plank: PLANK,
+    walk: "An easy pace on any route you like. Keep your breathing relaxed and sip water along the way."
+  };
+
+  // Each phase lists exercises per day. Same id = same movement, so weights and PRs carry over between phases.
+  var PHASES = [
+    { name: "Phase A: Build", days: [
+      [
+        { id: "warm", name: "5 min walk warm-up" },
+        { group: "Isometric holds", minutes: 5, items: [ { id: "hold-bridge", name: "Glute bridge hold, 75 sec" }, { id: "hold-wall", name: "Wall sit, 75 sec" }, { id: "hold-plank", name: "Side plank on knees, 75 sec (about 37 sec per side)" }, { id: "hold-deadbug", name: "Dead bug hold, 75 sec (switch sides halfway)" } ] },
+        { id: "hipthrust", name: "Hip thrust machine, 3 x 8 to 10", w: 1 },
+        { id: "legpress", name: "Leg press, 3 x 8 to 10", w: 1 },
+        { id: "legcurl", name: "Lying leg curl, 3 x 10 to 12", w: 1 },
+        { id: "abduction", name: "Hip abduction machine, 2 x 12", w: 1 },
+        { id: "deadbug", name: "Dead bugs, 2 x 8 per side" },
+        { id: "stretch", name: "5 min stretch" }
+      ],
+      [
+        { id: "warm", name: "5 min walk warm-up" },
+        { group: "Isometric holds", minutes: 5, items: [ { id: "hold-bridge", name: "Glute bridge hold, 75 sec" }, { id: "hold-wall", name: "Wall sit, 75 sec" }, { id: "hold-plank", name: "Side plank on knees, 75 sec (about 37 sec per side)" }, { id: "hold-deadbug", name: "Dead bug hold, 75 sec (switch sides halfway)" } ] },
+        { id: "row", name: "Seated row, 3 x 10", w: 1 },
+        { id: "press", name: "Chest press machine, 3 x 8 to 10", w: 1 },
+        { id: "pulldown", name: "Lat pulldown, 3 x 10", w: 1 },
+        { id: "pallof", name: "Pallof press, 2 x 10 per side", w: 1 },
+        { id: "hollow", name: "Hollow hold, 2 x 20 sec" },
+        { id: "stretch", name: "5 min stretch" }
+      ],
+      [
+        { id: "warm", name: "5 min walk warm-up" },
+        { group: "Isometric holds", minutes: 5, items: [ { id: "hold-bridge", name: "Glute bridge hold, 75 sec" }, { id: "hold-wall", name: "Wall sit, 75 sec" }, { id: "hold-plank", name: "Side plank on knees, 75 sec (about 37 sec per side)" }, { id: "hold-deadbug", name: "Dead bug hold, 75 sec (switch sides halfway)" } ] },
+        { id: "hipthrust", name: "Hip thrust machine, 2 x 12 (lighter)", w: 1 },
+        { id: "legpress", name: "Leg press, 3 x 10 to 12", w: 1 },
+        { id: "kickback", name: "Glute kickback machine, 3 x 10 per leg", w: 1 },
+        { id: "bird", name: "Bird dogs, 2 x 8 per side" },
+        { id: "plank", name: "Side plank on knees, 2 x 30 sec per side" },
+        { id: "walk", name: "20 to 30 min easy walk" }
+      ]
+    ]},
+    { name: "Phase B: Shape", days: [
+      [
+        { id: "warm", name: "5 min walk warm-up" },
+        { group: "Isometric holds", minutes: 5, items: [ { id: "hold-bridge", name: "Glute bridge hold, 75 sec" }, { id: "hold-wall", name: "Wall sit, 75 sec" }, { id: "hold-plank", name: "Side plank on knees, 75 sec (about 37 sec per side)" }, { id: "hold-deadbug", name: "Dead bug hold, 75 sec (switch sides halfway)" } ] },
+        { id: "hipthrust", name: "Hip thrust machine, 4 x 8", w: 1 },
+        { id: "legpress", name: "Leg press, feet high and wide, 3 x 10", w: 1 },
+        { id: "legext", name: "Leg extension, 3 x 12", w: 1 },
+        { id: "seatedcurl", name: "Seated leg curl, 3 x 10 to 12", w: 1 },
+        { id: "abduction", name: "Hip abduction machine, 2 x 15", w: 1 },
+        { id: "deadbug", name: "Dead bugs, 2 x 8 per side" },
+        { id: "stretch", name: "5 min stretch" }
+      ],
+      [
+        { id: "warm", name: "5 min walk warm-up" },
+        { group: "Isometric holds", minutes: 5, items: [ { id: "hold-bridge", name: "Glute bridge hold, 75 sec" }, { id: "hold-wall", name: "Wall sit, 75 sec" }, { id: "hold-plank", name: "Side plank on knees, 75 sec (about 37 sec per side)" }, { id: "hold-deadbug", name: "Dead bug hold, 75 sec (switch sides halfway)" } ] },
+        { id: "chestrow", name: "Chest-supported row machine, 3 x 10", w: 1 },
+        { id: "fly", name: "Pec deck fly, 3 x 12", w: 1 },
+        { id: "pulldown", name: "Close-grip lat pulldown, 3 x 10", w: 1 },
+        { id: "pallof", name: "Pallof press, 2 x 10 per side", w: 1 },
+        { id: "hollow", name: "Hollow hold, 3 x 20 sec" },
+        { id: "stretch", name: "5 min stretch" }
+      ],
+      [
+        { id: "warm", name: "5 min walk warm-up" },
+        { group: "Isometric holds", minutes: 5, items: [ { id: "hold-bridge", name: "Glute bridge hold, 75 sec" }, { id: "hold-wall", name: "Wall sit, 75 sec" }, { id: "hold-plank", name: "Side plank on knees, 75 sec (about 37 sec per side)" }, { id: "hold-deadbug", name: "Dead bug hold, 75 sec (switch sides halfway)" } ] },
+        { id: "kickback", name: "Glute kickback machine, 3 x 12 per leg", w: 1 },
+        { id: "hipthrust", name: "Hip thrust machine, 2 x 12", w: 1 },
+        { id: "legpress", name: "Leg press, wide stance, 3 x 12", w: 1 },
+        { id: "abduction", name: "Hip abduction machine, 2 x 15", w: 1 },
+        { id: "bird", name: "Bird dogs, 2 x 8 per side" },
+        { id: "plank", name: "Side plank on knees, 2 x 30 sec per side" },
+        { id: "walk", name: "20 to 30 min easy walk" }
+      ]
+    ]}
+  ];
+
+  var store = { log: [], weights: {}, best: {}, prs: [], phase: 0, phaseStart: null };
+  try {
+    var saved = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (saved && saved.log) store = Object.assign(store, saved);
+  } catch (e) {}
+  if (!store.phaseStart) store.phaseStart = new Date().toISOString();
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
+
+  var pendingPR = null;
+
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function fmt(iso){
+    return new Date(iso).toLocaleString('en-US', { weekday:'short', month:'short', day:'numeric', year:'numeric', hour:'numeric', minute:'2-digit' });
+  }
+  function dayKey(iso){
+    return new Date(iso).toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric', year:'numeric' });
+  }
+  function timeOnly(iso){
+    return new Date(iso).toLocaleTimeString('en-US', { hour:'numeric', minute:'2-digit' });
+  }
+  function weekNumber(){
+    var ms = Date.now() - new Date(store.phaseStart).getTime();
+    return Math.max(1, Math.floor(ms / (7 * 864e5)) + 1);
+  }
+
+  var daysEl = document.getElementById('days');
+
+  function buildGroup(e, di, day){
+    var li = document.createElement('li');
+    li.style.flexWrap = 'wrap';
+    var head = document.createElement('button');
+    head.type = 'button';
+    head.className = 'group-head';
+    head.setAttribute('aria-expanded', 'false');
+    head.textContent = e.group + ' · ' + e.minutes + ' min ▸';
+    var sub = document.createElement('ul');
+    sub.className = 'subs';
+    sub.hidden = true;
+    e.items.forEach(function(it){
+      var s = document.createElement('li');
+      s.className = 'sub';
+      var lab = document.createElement('label');
+      var cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.dataset.id = DAYPFX[di] + it.id;
+      cb.dataset.label = it.name;
+      cb.dataset.day = day;
+      var sp = document.createElement('span');
+      sp.className = 'txt';
+      sp.textContent = it.name;
+      lab.appendChild(cb);
+      lab.appendChild(sp);
+      s.appendChild(lab);
+      sub.appendChild(s);
+    });
+    head.addEventListener('click', function(){
+      var open = sub.hidden;
+      sub.hidden = !open;
+      head.textContent = e.group + ' · ' + e.minutes + ' min ' + (open ? '▾' : '▸');
+      head.setAttribute('aria-expanded', String(open));
+    });
+    li.appendChild(head);
+    li.appendChild(sub);
+    return li;
+  }
+
+  function buildDays(){
+    daysEl.innerHTML = '';
+    var phase = PHASES[store.phase];
+    DAYS.forEach(function(day, di){
+      var sec = document.createElement('section');
+      sec.className = 'card';
+      sec.dataset.day = day;
+      sec.innerHTML = '<div class="head"><h2>' + escapeHtml(day) + '</h2><span class="count"></span></div>' +
+        '<div class="bar"><i></i></div>' +
+        '<p class="tip" style="margin:0 0 10px">' + escapeHtml(OVER[di]) + '</p>' +
+        '<div class="when-row"><label>Date and time <input type="datetime-local" class="when"></label></div>';
+      var ul = document.createElement('ul');
+      phase.days[di].forEach(function(e){
+        if (e.group) { ul.appendChild(buildGroup(e, di, day)); return; }
+        var id = DAYPFX[di] + e.id;
+        var li = document.createElement('li');
+        var lab = document.createElement('label');
+        var cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.dataset.id = id;
+        cb.dataset.label = e.name;
+        cb.dataset.day = day;
+        var sp = document.createElement('span');
+        sp.className = 'txt';
+        sp.textContent = e.name;
+        lab.appendChild(cb);
+        lab.appendChild(sp);
+        li.appendChild(lab);
+        if (e.w) {
+          var w = document.createElement('input');
+          w.className = 'wt';
+          w.dataset.w = id;
+          w.placeholder = 'lb';
+          w.setAttribute('inputmode', 'decimal');
+          if (store.weights[id] !== undefined) w.value = store.weights[id];
+          li.appendChild(w);
+        }
+        var info = HOWS[e.id];
+        if (info) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'how';
+          btn.textContent = 'How';
+          btn.setAttribute('aria-expanded', 'false');
+          var panel = document.createElement('div');
+          panel.className = 'info';
+          panel.hidden = true;
+          panel.textContent = info;
+          btn.addEventListener('click', function(){
+            var open = panel.hidden;
+            panel.hidden = !open;
+            btn.textContent = open ? 'Hide' : 'How';
+            btn.setAttribute('aria-expanded', String(open));
+          });
+          li.appendChild(btn);
+          li.appendChild(panel);
+        }
+        ul.appendChild(li);
+      });
+      sec.appendChild(ul);
+      daysEl.appendChild(sec);
+    });
+    refreshCards();
+  }
+
+  function checkedState(){
+    var s = {};
+    store.log.forEach(function(e){ s[e.id] = e.action === 'checked'; });
+    return s;
+  }
+
+  function refreshCards(){
+    var state = checkedState();
+    daysEl.querySelectorAll('section[data-day]').forEach(function(sec){
+      var boxes = sec.querySelectorAll('input[type=checkbox]');
+      var done = 0;
+      boxes.forEach(function(b){
+        var on = !!state[b.dataset.id];
+        b.checked = on;
+        b.closest('li').classList.toggle('done', on);
+        if (on) done++;
+      });
+      sec.querySelector('.count').textContent = done + ' of ' + boxes.length + ' done';
+      sec.querySelector('.bar i').style.width = (boxes.length ? Math.round(done / boxes.length * 100) : 0) + '%';
+    });
+  }
+
+  function renderPhase(){
+    var ph = PHASES[store.phase];
+    var next = PHASES[(store.phase + 1) % PHASES.length];
+    var wk = weekNumber();
+    var due = wk > 4;
+    var msg = '';
+    if (pendingPR) msg = 'New PR: ' + pendingPR + '. You can switch phases early if you want to.';
+    else if (due) msg = 'You have finished 4 weeks in this phase. Time to switch.';
+    document.getElementById('phase').innerHTML =
+      '<h3>' + escapeHtml(ph.name) + '</h3>' +
+      '<p class="tip" style="margin:0">Week ' + Math.min(wk, 4) + ' of 4</p>' +
+      (msg ? '<div class="info" style="margin-top:10px">' + escapeHtml(msg) + '</div>' : '') +
+      '<div class="row"><button id="switch">Switch to ' + escapeHtml(next.name) + '</button></div>';
+  }
+
+  document.getElementById('phase').addEventListener('click', function(e){
+    if (e.target.id !== 'switch') return;
+    store.phase = (store.phase + 1) % PHASES.length;
+    store.phaseStart = new Date().toISOString();
+    pendingPR = null;
+    save(); buildDays(); renderPhase(); buildExport();
+  });
+
+  function renderPRs(){
+    var box = document.getElementById('prs');
+    if (!store.prs.length) { box.innerHTML = '<p class="tip" style="margin:0">No PRs yet. Log a weight higher than your last best on any lift to set one.</p>'; return; }
+    var html = '';
+    store.prs.slice().reverse().forEach(function(p){
+      html += '<div class="prline"><span><span class="pr">PR</span> ' + escapeHtml(p.label) + ' at ' + escapeHtml(p.weight) + ' lb</span><span style="color:var(--muted)">' + fmt(p.at) + '</span></div>';
+    });
+    box.innerHTML = html;
+  }
+
+  function renderHistory(){
+    var box = document.getElementById('history');
+    if (!store.log.length) { box.innerHTML = '<p class="tip" style="margin:0">Nothing logged yet. Tick an exercise to start.</p>'; return; }
+    var groups = {}, order = [];
+    store.log.slice().reverse().forEach(function(e){
+      var k = dayKey(e.at);
+      if (!groups[k]) { groups[k] = []; order.push(k); }
+      groups[k].push(e);
+    });
+    var html = '';
+    order.forEach(function(k){
+      html += '<div class="day-title">' + escapeHtml(k) + '</div>';
+      groups[k].forEach(function(e){
+        var on = e.action === 'checked';
+        html += '<div class="entry"><span class="time">' + timeOnly(e.at) + '</span>' +
+          '<span class="ev"><b>' + escapeHtml(e.label) + '</b><br><span style="color:var(--muted)">' + escapeHtml(e.day) + '</span></span>' +
+          '<span class="tag' + (on ? '' : ' off') + '">' + (on ? 'done' : 'unchecked') + '</span></div>';
+      });
+    });
+    box.innerHTML = html;
+  }
+
+  function buildExport(){
+    var lines = ['GLUTE STRENGTH ROUTINE: HISTORY', ''];
+    lines.push('Current phase: ' + PHASES[store.phase].name + ' (week ' + Math.min(weekNumber(), 4) + ' of 4)', '');
+    if (!store.log.length) lines.push('No entries yet.');
+    store.log.forEach(function(e){
+      lines.push(fmt(e.at) + ' | ' + e.day + ' | ' + e.label + ' | ' + (e.action === 'checked' ? 'done' : 'unchecked'));
+    });
+    if (store.prs.length) {
+      lines.push('', 'PERSONAL RECORDS');
+      store.prs.forEach(function(p){ lines.push(fmt(p.at) + ' | ' + p.label + ' | ' + p.weight + ' lb'); });
+    }
+    var wkeys = Object.keys(store.weights).filter(function(k){ return store.weights[k]; });
+    if (wkeys.length) {
+      lines.push('', 'LAST WEIGHTS (lb)');
+      wkeys.forEach(function(k){ lines.push(k.replace(/-/g, ' ') + ': ' + store.weights[k]); });
+    }
+    document.getElementById('export').value = lines.join('\n');
+  }
+
+  // Checks and weights, delegated from the day cards
+  daysEl.addEventListener('change', function(ev){
+    var t = ev.target;
+    if (t.type === 'checkbox') {
+      if (t.checked) {
+        var sec = t.closest('section');
+        var when = sec.querySelector('.when').value;
+        var at = when ? new Date(when).toISOString() : new Date().toISOString();
+        store.log.push({ id: t.dataset.id, label: t.dataset.label, day: t.dataset.day, action: 'checked', at: at });
+      } else {
+        for (var i = store.log.length - 1; i >= 0; i--) {
+          if (store.log[i].id === t.dataset.id) { store.log.splice(i, 1); break; }
+        }
+      }
+      save(); refreshCards(); renderHistory(); buildExport();
+    } else if (t.classList.contains('wt')) {
+      var key = t.dataset.w;
+      var val = parseFloat(t.value);
+      if (isNaN(val)) {
+        delete store.weights[key];
+      } else {
+        store.weights[key] = t.value;
+        var lab = t.closest('li').querySelector('.txt').textContent;
+        if (store.best[key] === undefined) {
+          store.best[key] = val;
+        } else if (val > store.best[key]) {
+          store.best[key] = val;
+          store.prs.push({ key: key, label: lab, weight: val, at: new Date().toISOString() });
+          pendingPR = lab + ' at ' + val + ' lb';
+          renderPRs();
+        }
+      }
+      save(); renderPhase(); buildExport();
+    }
+  });
+
+  document.getElementById('refresh').addEventListener('click', buildExport);
+  document.getElementById('copy').addEventListener('click', function(){
+    var ta = document.getElementById('export');
+    ta.select();
+    var btn = document.getElementById('copy');
+    try {
+      navigator.clipboard.writeText(ta.value).then(function(){
+        btn.textContent = 'Copied';
+      }, function(){ btn.textContent = 'Select and copy above'; });
+    } catch (e) { btn.textContent = 'Select and copy above'; }
+  });
+
+  buildDays();
+  renderPhase();
+  renderPRs();
+  renderHistory();
+  buildExport();
+})();
+</script>
+</body>
+</html>
