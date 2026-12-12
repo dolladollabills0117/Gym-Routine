@@ -345,6 +345,18 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
         ul.appendChild(li);
       });
       sec.appendChild(ul);
+      var dsel = document.createElement('select');
+      dsel.className = 'diff';
+      dsel.setAttribute('aria-label', 'Difficulty');
+      dsel.style.marginTop = '10px';
+      ['Easy', 'Moderate', 'Difficult', 'Very difficult'].forEach(function(o){
+        var op = document.createElement('option');
+        op.value = o;
+        op.textContent = o;
+        dsel.appendChild(op);
+      });
+      dsel.value = 'Moderate';
+      sec.appendChild(dsel);
       var sb = document.createElement('button');
       sb.type = 'button';
       sb.className = 'save-day';
@@ -462,7 +474,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
     var boxes = sec.querySelectorAll('input[type=checkbox]');
     var doneLabels = [];
     boxes.forEach(function(c){ if (c.checked) doneLabels.push(c.dataset.label); });
-    store.sessions.push({ day: sec.dataset.day, at: at, done: doneLabels.length, total: boxes.length, items: doneLabels });
+    store.sessions.push({ day: sec.dataset.day, at: at, done: doneLabels.length, total: boxes.length, difficulty: sec.querySelector('.diff').value, items: doneLabels });
     save(); renderSessions(); buildExport();
     b.textContent = 'Saved';
     setTimeout(function(){ b.textContent = 'Save day'; }, 1500);
@@ -521,7 +533,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
     if (!store.sessions || !store.sessions.length) { box.innerHTML = ''; return; }
     var html = '<h3>Saved sessions</h3>';
     store.sessions.slice().reverse().forEach(function(s){
-      html += '<div class="prline"><span><b>' + escapeHtml(s.day) + '</b><br><span style="color:var(--muted)">' + escapeHtml(s.done + ' of ' + s.total + ' done') + '</span></span><span style="color:var(--muted)">' + fmt(s.at) + '</span></div>';
+      html += '<div class="prline"><span><b>' + escapeHtml(s.day) + '</b><br><span style="color:var(--muted)">' + escapeHtml(s.done + ' of ' + s.total + ' done · ' + (s.difficulty || 'Moderate')) + '</span></span><span style="color:var(--muted)">' + fmt(s.at) + '</span></div>';
     });
     box.innerHTML = html;
   }
