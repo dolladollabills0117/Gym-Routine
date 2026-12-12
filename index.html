@@ -95,6 +95,13 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 </section>
 
 <section class="card">
+  <h3>Notes: how it felt</h3>
+  <textarea id="notebox" placeholder="How did today feel? Energy, soreness, anything you noticed." style="min-height:100px"></textarea>
+  <div class="row"><button id="addnote">Add note</button></div>
+  <div id="notelist" style="margin-top:12px"></div>
+</section>
+
+<section class="card">
   <h3>Export</h3>
   <p class="tip" style="margin-top:0">Copy your full history as text, then paste it into Notes or a message to keep it.</p>
   <textarea id="export" readonly></textarea>
@@ -215,7 +222,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
     ]}
   ];
 
-  var store = { log: [], weights: {}, best: {}, prs: [], sessions: [], phase: 0, phaseStart: null };
+  var store = { log: [], weights: {}, best: {}, prs: [], sessions: [], diff: {}, notes: [], phase: 0, phaseStart: null };
   try {
     var saved = JSON.parse(localStorage.getItem(KEY) || "null");
     if (saved && saved.log) store = Object.assign(store, saved);
@@ -321,6 +328,18 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
           w.setAttribute('inputmode', 'decimal');
           if (store.weights[id] !== undefined) w.value = store.weights[id];
           li.appendChild(w);
+          var ds = document.createElement('select');
+          ds.className = 'ediff';
+          ds.dataset.d = id;
+          ds.setAttribute('aria-label', 'How hard it felt');
+          ['Rate', 'Easy', 'Moderate', 'Difficult', 'Very difficult'].forEach(function(o){
+            var op = document.createElement('option');
+            op.value = o === 'Rate' ? '' : o;
+            op.textContent = o;
+            ds.appendChild(op);
+          });
+          ds.value = store.diff[id] || '';
+          li.appendChild(ds);
         }
         var info = HOWS[e.id];
         if (info) {
@@ -345,18 +364,6 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
         ul.appendChild(li);
       });
       sec.appendChild(ul);
-      var dsel = document.createElement('select');
-      dsel.className = 'diff';
-      dsel.setAttribute('aria-label', 'Difficulty');
-      dsel.style.marginTop = '10px';
-      ['Easy', 'Moderate', 'Difficult', 'Very difficult'].forEach(function(o){
-        var op = document.createElement('option');
-        op.value = o;
-        op.textContent = o;
-        dsel.appendChild(op);
-      });
-      dsel.value = 'Moderate';
-      sec.appendChild(dsel);
       var sb = document.createElement('button');
       sb.type = 'button';
       sb.className = 'save-day';
@@ -474,7 +481,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
     var boxes = sec.querySelectorAll('input[type=checkbox]');
     var doneLabels = [];
     boxes.forEach(function(c){ if (c.checked) doneLabels.push(c.dataset.label); });
-    store.sessions.push({ day: sec.dataset.day, at: at, done: doneLabels.length, total: boxes.length, difficulty: sec.querySelector('.diff').value, items: doneLabels });
+    var rated = [];
+    sec.querySelectorAll('select.ediff').forEach(function(d){
+      if (d.value) rated.push(d.closest('li').querySelector('.txt').textContent + ': ' + d.value);
+    });
+    store.sessions.push({ day: sec.dataset.day, at: at, done: doneLabels.length, total: boxes.length, items: doneLabels, rated: rated });
     save(); renderSessions(); buildExport();
     b.textContent = 'Saved';
     setTimeout(function(){ b.textContent = 'Save day'; }, 1500);
@@ -483,6 +494,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
   // Checks and weights, delegated from the day cards
   daysEl.addEventListener('change', function(ev){
     var t = ev.target;
+    if (t.classList && t.classList.contains('ediff')) {
+      store.diff[t.dataset.d] = t.value;
+      save();
+      return;
+    }
     if (t.type === 'checkbox') {
       if (t.checked) {
         var sec = t.closest('section');
@@ -533,13 +549,33 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
     if (!store.sessions || !store.sessions.length) { box.innerHTML = ''; return; }
     var html = '<h3>Saved sessions</h3>';
     store.sessions.slice().reverse().forEach(function(s){
-      html += '<div class="prline"><span><b>' + escapeHtml(s.day) + '</b><br><span style="color:var(--muted)">' + escapeHtml(s.done + ' of ' + s.total + ' done · ' + (s.difficulty || 'Moderate')) + '</span></span><span style="color:var(--muted)">' + fmt(s.at) + '</span></div>';
+      html += '<div class="prline"><span><b>' + escapeHtml(s.day) + '</b><br><span style="color:var(--muted)">' + escapeHtml(s.done + ' of ' + s.total + ' done') + '</span></span><span style="color:var(--muted)">' + fmt(s.at) + '</span></div>';
     });
     box.innerHTML = html;
   }
 
+  function renderNotes(){
+    var box = document.getElementById('notelist');
+    if (!store.notes || !store.notes.length) { box.innerHTML = '<p class="tip" style="margin:0">No notes yet.</p>'; return; }
+    var html = '';
+    store.notes.slice().reverse().forEach(function(n){
+      html += '<div class="prline" style="display:block"><span style="color:var(--muted);font-size:.85rem">' + fmt(n.at) + '</span><div>' + escapeHtml(n.text).replace(/\n/g, '<br>') + '</div></div>';
+    });
+    box.innerHTML = html;
+  }
+  document.getElementById('addnote').addEventListener('click', function(){
+    var ta = document.getElementById('notebox');
+    var text = ta.value.trim();
+    if (!text) return;
+    store.notes.push({ at: new Date().toISOString(), text: text });
+    save();
+    ta.value = '';
+    renderNotes();
+  });
+
   buildDays();
   renderSessions();
+  renderNotes();
   renderPhase();
   renderPRs();
   renderHistory();
