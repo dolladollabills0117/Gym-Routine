@@ -96,6 +96,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
   <h3>History</h3>
   <p class="tip" style="margin-top:0">Every check and uncheck is kept here with its date and time, newest first.</p>
   <div id="sessions"></div>
+  <div class="row" style="margin:0 0 10px"><button class="ghost" id="clearall">Clear all history</button></div>
   <div class="hist" id="history"></div>
 </section>
 
@@ -455,7 +456,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
         var on = e.action === 'checked';
         html += '<div class="entry"><span class="time">' + timeOnly(e.at) + '</span>' +
           '<span class="ev"><b>' + escapeHtml(e.label) + '</b><br><span style="color:var(--muted)">' + escapeHtml(e.day) + '</span></span>' +
-          '<span class="tag' + (on ? '' : ' off') + '">' + (on ? 'done' : 'unchecked') + '</span></div>';
+          '<span class="tag' + (on ? '' : ' off') + '">' + (on ? 'done' : 'unchecked') + '</span> <button class="del-log" data-i="' + store.log.indexOf(e) + '" style="padding:4px 8px;font-size:.8rem;background:none;border:1px solid var(--line);color:var(--muted)">Delete</button></div>';
       });
     });
     box.innerHTML = html;
@@ -590,7 +591,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
         var extra = '';
         if (s.weights && s.weights.length) extra += '<br><span style="color:var(--muted)">Weights: ' + escapeHtml(s.weights.join(', ')) + '</span>';
         if (s.rated && s.rated.length) extra += '<br><span style="color:var(--muted)">Rated: ' + escapeHtml(s.rated.join(', ')) + '</span>';
-        html += '<div class="prline" style="display:block"><b>' + escapeHtml(s.day) + '</b> · ' + escapeHtml(s.done + ' of ' + s.total + ' done') + ' · <span style="color:var(--muted)">' + fmt(s.at) + '</span>' + extra + '</div>';
+        html += '<div class="prline" style="display:block"><b>' + escapeHtml(s.day) + '</b> · ' + escapeHtml(s.done + ' of ' + s.total + ' done') + ' · <span style="color:var(--muted)">' + fmt(s.at) + '</span>' + extra + '<br><button class="del-sess" data-i="' + store.sessions.indexOf(s) + '" style="margin-top:6px;padding:6px 10px;font-size:.85rem;background:none;border:1px solid var(--line);color:var(--muted)">Delete session</button></div>';
       });
     });
     box.innerHTML = html;
@@ -613,6 +614,24 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
     save();
     ta.value = '';
     renderNotes();
+  });
+
+  // Delete a saved session, delete one history entry, or clear everything
+  document.addEventListener('click', function(e){
+    var d = e.target.closest ? e.target.closest('.del-sess, .del-log') : null;
+    if (d) {
+      var i = parseInt(d.dataset.i, 10);
+      if (d.classList.contains('del-sess')) { store.sessions.splice(i, 1); }
+      else { store.log.splice(i, 1); }
+      save(); refreshCards(); renderHistory(); renderSessions(); buildExport();
+      return;
+    }
+    if (e.target.id === 'clearall') {
+      if (!confirm('Delete all logged history and saved sessions?')) return;
+      store.log = [];
+      store.sessions = [];
+      save(); refreshCards(); renderHistory(); renderSessions(); buildExport();
+    }
   });
 
   // Tap any card heading to collapse or expand that card
