@@ -652,8 +652,8 @@ textarea{width:100%; min-height:110px; padding:12px; border:1px solid var(--line
     var box = document.getElementById('notelist');
     if (!store.notes || !store.notes.length) { box.innerHTML = '<p class="tip">No notes yet.</p>'; return; }
     var html = '';
-    store.notes.slice().reverse().forEach(function(n){
-      html += '<div class="prline block"><span class="meta" style="font-size:.85rem">' + fmt(n.at) + '</span><div>' + escapeHtml(n.text).replace(/\n/g, '<br>') + '</div></div>';
+    store.notes.map(function(n, i){ return { n: n, i: i }; }).reverse().forEach(function(x){
+      html += '<div class="prline block"><div class="row" style="justify-content:space-between;align-items:center;margin:0"><span class="meta" style="font-size:.85rem">' + fmt(x.n.at) + '</span><button class="ghost del-note" data-i="' + x.i + '" style="padding:4px 10px;font-size:.8rem">Delete</button></div><div style="margin-top:4px">' + escapeHtml(x.n.text).replace(/\n/g, '<br>') + '</div></div>';
     });
     box.innerHTML = html;
   }
@@ -668,7 +668,15 @@ textarea{width:100%; min-height:110px; padding:12px; border:1px solid var(--line
     buildExport();
   });
 
-  // Clear all history (the only delete control left)
+  // Delete one note
+  document.addEventListener('click', function(e){
+    var d = e.target.closest ? e.target.closest('.del-note') : null;
+    if (!d) return;
+    store.notes.splice(parseInt(d.dataset.i, 10), 1);
+    save(); renderNotes(); buildExport();
+  });
+
+  // Clear all history
   document.addEventListener('click', function(e){
     if (e.target.id !== 'clearall') return;
     if (!confirm('Delete all logged history and saved sessions?')) return;
