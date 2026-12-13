@@ -3,115 +3,145 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="claude:viewport-fit-sides" content="cover">
 <title>Baddie Routine</title>
 <style>
 :root{
-  /* Layout: phase card and PR card at top, three machine-only day cards, then history and export */
-  --bg:#f6f3ee; --card:#ffffff; --fg:#22201c; --muted:#6b665c; --line:#e4dfd5;
-  --accent:#b5572b; --accent-soft:#f3e1d6; --done:#8a8478;
+  --bg:#f4f3f0; --card:#ffffff; --fg:#1d1c1a; --muted:#6f6a61; --line:#e7e4dd;
+  --accent:#b35530; --accent-soft:#f6ebe3; --done:#9b968d; --radius:18px;
   color-scheme:light;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#171614; --card:#221f1b; --fg:#f1ece4; --muted:#a39c90; --line:#3a352e;
-    --accent:#e08a5c; --accent-soft:#3a2a20; --done:#7c766b; color-scheme:dark;
+    --bg:#161513; --card:#1f1d1a; --fg:#f2EDE5; --muted:#a29b8f; --line:#353129;
+    --accent:#e28d5f; --accent-soft:#33261d; --done:#7d776c; color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#171614; --card:#221f1b; --fg:#f1ece4; --muted:#a39c90; --line:#3a352e;
-  --accent:#e08a5c; --accent-soft:#3a2a20; --done:#7c766b; color-scheme:dark;
+  --bg:#161513; --card:#1f1d1a; --fg:#f2EDE5; --muted:#a29b8f; --line:#353129;
+  --accent:#e28d5f; --accent-soft:#33261d; --done:#7d776c; color-scheme:dark;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:18px/1.5 "Inter",system-ui,-apple-system,sans-serif;
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
-  padding-top:max(16px,env(safe-area-inset-top,0px));padding-bottom:40px}
-h1{font-family:"Space Grotesk",system-ui,sans-serif;font-size:2rem;margin:0 0 4px;text-wrap:balance}
-h3{font-family:"Space Grotesk",system-ui,sans-serif;font-size:1.05rem;margin:0 0 8px}
-.sub{color:var(--muted);margin:0 0 20px;font-size:.9rem}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 16px;min-width:0}
-.head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
-h2{font-family:"Space Grotesk",system-ui,sans-serif;font-size:1.3rem;margin:0}
-.count{font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
-.bar{height:6px;background:var(--line);border-radius:6px;margin:10px 0 12px;overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
-.when-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 6px;font-size:.85rem;color:var(--muted)}
-input[type=datetime-local]{padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font:inherit;font-size:.9rem;max-width:100%}
-ul{list-style:none;margin:0;padding:0}
-li{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:4px 0;flex-wrap:wrap}
+body{
+  margin:0; background:var(--bg); color:var(--fg);
+  font:17px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-top:max(20px,env(safe-area-inset-top,0px));
+  padding-bottom:max(48px,env(safe-area-inset-bottom,0px));
+  max-width:640px; margin-left:auto; margin-right:auto;
+}
+h1,h2,h3{font-family:"Space Grotesk",Inter,system-ui,sans-serif; letter-spacing:-.01em; text-wrap:balance}
+h1{font-size:2rem; line-height:1.15; margin:4px 0 6px}
+h2{font-size:1.15rem; margin:0; font-weight:650}
+h3{font-size:1rem; margin:0 0 8px; font-weight:650}
+.eyebrow{font-size:.72rem; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); font-weight:700; margin:0}
+.intro{color:var(--muted); margin:0 0 22px; font-size:.95rem}
+.tip{color:var(--muted); font-size:.95rem; margin:0}
+.count{font-size:.85rem; color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap}
+
+/* Cards: every card is one object with a tappable header and a chevron */
+.card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:0 18px; margin:0 0 14px; min-width:0; box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.card:not(.collapsed){padding-bottom:16px}
+.card > .head{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px 0; cursor:pointer; user-select:none}
+.card > .head .htitle{display:flex; flex-direction:column; gap:2px; min-width:0}
+.card > .head::after{content:""; flex:0 0 auto; width:8px; height:8px; border-right:2px solid var(--muted); border-bottom:2px solid var(--muted); transform:rotate(45deg); margin:0 4px 4px 10px; transition:transform .2s}
+.card.collapsed > .head::after{transform:rotate(-45deg); margin:0 6px 0 10px}
+.card.collapsed > *:not(.head){display:none}
+.card:not(.collapsed) > .head{padding-bottom:12px}
+
+/* Phase switcher */
+.phase-msg{background:var(--accent-soft); color:var(--fg); border-radius:12px; padding:10px 12px; font-size:.92rem; margin:0 0 12px}
+.row{display:flex; gap:8px; flex-wrap:wrap; margin:0 0 4px}
+
+/* Day progress */
+.bar{height:6px; background:var(--line); border-radius:6px; margin:0 0 12px; overflow:hidden}
+.bar i{display:block; height:100%; width:0; background:var(--accent); border-radius:6px; transition:width .25s}
+.when-row{display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:12px 0 4px; font-size:.85rem; color:var(--muted)}
+input[type=datetime-local]{padding:9px 10px; border:1px solid var(--line); border-radius:10px; background:var(--bg); color:var(--fg); font:inherit; font-size:.9rem; max-width:100%}
+
+/* Exercise rows */
+ul{list-style:none; margin:4px 0 0; padding:0}
+li{display:flex; align-items:center; gap:10px; border-top:1px solid var(--line); padding:6px 0; flex-wrap:wrap}
 li:first-child{border-top:0}
-li label{flex:1;display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer;padding:6px 0;min-width:0}
-input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent);flex:0 0 auto;margin:0}
-.txt{transition:color .15s}
-.done .txt{color:var(--done);text-decoration:line-through}
-.wt{width:74px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font:inherit;font-size:1.05rem;text-align:center}
+li label{flex:1; display:flex; align-items:center; gap:12px; min-height:44px; cursor:pointer; min-width:0; font-size:.98rem}
+input[type=checkbox]{width:22px; height:22px; accent-color:var(--accent); flex:0 0 auto; margin:0}
+.txt{transition:color .15s; overflow-wrap:anywhere}
+.done .txt{color:var(--done); text-decoration:line-through}
+.wt{width:76px; padding:8px; border:1px solid var(--line); border-radius:10px; background:var(--bg); color:var(--fg); font:inherit; font-size:1rem; text-align:center}
 .wt::placeholder{color:var(--muted)}
-.hist{font-size:.9rem}
-.day-title{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:14px 0 4px}
-.entry{display:flex;gap:10px;border-top:1px solid var(--line);padding:6px 0;min-width:0}
-.entry:first-of-type{border-top:0}
-.time{flex:0 0 auto;color:var(--muted);font-variant-numeric:tabular-nums;min-width:72px}
-.ev{flex:1;min-width:0;overflow-wrap:anywhere}
-.ev b{font-weight:600}
-.tag{font-size:.75rem;padding:1px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);white-space:nowrap;align-self:flex-start}
-.tag.off{background:var(--line);color:var(--muted)}
-button{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:10px 14px;font:inherit;font-size:.9rem;cursor:pointer}
-button.ghost{background:none;border:1px solid var(--line);color:var(--muted)}
-button:hover{filter:brightness(1.05)}
-textarea{width:100%;min-height:180px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font:13px/1.45 ui-monospace,Menlo,monospace;resize:vertical}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.tip{color:var(--muted);font-size:1rem;margin:8px 0 0}
-.how{background:none;border:1px solid var(--line);color:var(--accent);padding:6px 10px;font-size:.8rem;flex:0 0 auto}
-.info{flex:0 0 100%;margin:4px 0 8px;padding:10px 12px;border-radius:10px;background:var(--accent-soft);color:var(--fg);font-size:.9rem;line-height:1.5}
+select.ediff{padding:8px 6px; border:1px solid var(--line); border-radius:10px; background:var(--bg); color:var(--fg); font:inherit; font-size:.85rem; max-width:140px}
+.how{background:none; border:1px solid var(--line); color:var(--accent); padding:6px 12px; border-radius:999px; font:inherit; font-size:.8rem; font-weight:600; cursor:pointer; flex:0 0 auto}
+.info{flex:0 0 100%; margin:2px 0 6px; padding:12px 14px; border-radius:12px; background:var(--accent-soft); color:var(--fg); font-size:.9rem; line-height:1.55}
 .info[hidden]{display:none}
-.pr{font-size:.75rem;padding:1px 8px;border-radius:999px;background:var(--accent);color:#fff;white-space:nowrap}
-.prline{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:6px 0;font-size:.9rem}
+.sub-list{list-style:none; margin:4px 0 0; padding:0 0 0 6px; width:100%}
+.gsub{border-top:1px solid var(--line); padding:4px 0}
+.gsub:first-child{border-top:0}
+.group-head{background:var(--bg); color:var(--fg); border:1px solid var(--line); width:100%; text-align:left; padding:11px 14px; border-radius:12px; font:inherit; font-weight:600; cursor:pointer}
+
+/* Buttons */
+button{background:var(--accent); color:#fff; border:0; border-radius:999px; padding:10px 18px; font:inherit; font-size:.9rem; font-weight:600; cursor:pointer}
+button:hover{filter:brightness(1.05)}
+button.ghost{background:none; border:1px solid var(--line); color:var(--muted)}
+button.save-day{width:100%; margin:14px 0 0; padding:13px; border-radius:14px; font-size:1rem}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+
+/* Records, history, notes */
+.prline{display:flex; justify-content:space-between; align-items:baseline; gap:10px; border-top:1px solid var(--line); padding:9px 0; font-size:.92rem}
 .prline:first-child{border-top:0}
-.group-head{background:none;color:var(--fg);border:1px solid var(--line);width:100%;text-align:left;padding:10px 12px;border-radius:8px;font-weight:600}
-.subs{list-style:none;margin:6px 0 0;padding:0 0 0 8px;width:100%}
-.sub{border-top:1px solid var(--line);padding:2px 0}
-.card > .head, .card > h3{cursor:pointer;user-select:none}
-.card > .head::after, .card > h3::after{content:" \25BE";color:var(--muted);font-size:.8em;margin-left:6px}
-.card.collapsed > .head::after, .card.collapsed > h3::after{content:" \25B8"}
-.card.collapsed > *:not(.head):not(h3){display:none}
-.card.collapsed{padding-bottom:12px}
-button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-@media (prefers-reduced-motion: reduce){.bar i{transition:none}}
+.prline.block{display:block}
+.pr{font-size:.72rem; padding:2px 8px; border-radius:999px; background:var(--accent); color:#fff; white-space:nowrap; font-weight:600}
+.day-title{font-size:.75rem; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:16px 0 4px; font-weight:600}
+.entry{display:flex; gap:10px; border-top:1px solid var(--line); padding:8px 0; min-width:0; font-size:.92rem; align-items:flex-start}
+.entry:first-of-type{border-top:0}
+.time{flex:0 0 auto; color:var(--muted); font-variant-numeric:tabular-nums; min-width:70px}
+.ev{flex:1; min-width:0; overflow-wrap:anywhere}
+.ev b{font-weight:600}
+.meta{color:var(--muted)}
+.tag{font-size:.72rem; padding:2px 9px; border-radius:999px; background:var(--accent-soft); color:var(--accent); white-space:nowrap; font-weight:600}
+.tag.off{background:var(--line); color:var(--muted)}
+.hist{font-size:.92rem}
+
+textarea{width:100%; min-height:110px; padding:12px; border:1px solid var(--line); border-radius:12px; background:var(--bg); color:var(--fg); font:inherit; font-size:.95rem; resize:vertical; margin-top:4px}
+#export{font:13px/1.45 ui-monospace,Menlo,monospace; min-height:180px}
 </style>
 </head>
 <body>
-<h1>Glute Strength Routine</h1>
-<p class="sub">Machines only. Start each lift at a weight you can finish with about 2 reps left, and add weight when every set feels easy. Tick each exercise when you finish it.</p>
 
-<section class="card" id="phase"></section>
+<header>
+  <p class="eyebrow">Strength routine</p>
+  <h1>Glute Strength Routine</h1>
+  <p class="intro">Machines only. Start each lift at a weight you can finish with about 2 reps left, and add weight when every set feels easy. Tick each exercise when you finish it.</p>
+</header>
+
+<section class="card collapsed" id="phase" data-key="phase"></section>
 <div id="days"></div>
 
-<section class="card">
-  <h3>Personal records</h3>
-  <p class="tip" style="margin-top:0">A PR is any weight higher than your previous best on that lift.</p>
+<section class="card collapsed" data-key="prs">
+  <div class="head"><div class="htitle"><h2>Personal records</h2><span class="count" id="prcount"></span></div></div>
+  <p class="tip" style="margin:0 0 8px">A PR is any weight higher than your previous best on that lift.</p>
   <div id="prs"></div>
 </section>
 
-<section class="card">
-  <h3>History</h3>
-  <p class="tip" style="margin-top:0">Every check and uncheck is kept here with its date and time, newest first.</p>
+<section class="card collapsed" data-key="history">
+  <div class="head"><div class="htitle"><h2>History</h2><span class="count">Newest first</span></div></div>
+  <p class="tip" style="margin:0 0 10px">Every check and uncheck is kept here with its date and time.</p>
   <div id="sessions"></div>
-  <div class="row" style="margin:0 0 10px"><button class="ghost" id="clearall">Clear all history</button></div>
+  <div class="row" style="margin:6px 0 4px"><button class="ghost" id="clearall">Clear all history</button></div>
   <div class="hist" id="history"></div>
 </section>
 
-<section class="card">
-  <h3>Notes: how it felt</h3>
-  <textarea id="notebox" placeholder="How did today feel? Energy, soreness, anything you noticed." style="min-height:100px"></textarea>
-  <div class="row"><button id="addnote">Add note</button></div>
+<section class="card collapsed" data-key="notes">
+  <div class="head"><div class="htitle"><h2>Notes: how it felt</h2><span class="count">Energy, soreness, anything</span></div></div>
+  <textarea id="notebox" placeholder="How did today feel? Energy, soreness, anything you noticed."></textarea>
+  <div class="row" style="margin-top:10px"><button id="addnote">Add note</button></div>
   <div id="notelist" style="margin-top:12px"></div>
 </section>
 
-<section class="card">
-  <h3>Export</h3>
-  <p class="tip" style="margin-top:0">Copy your full history as text, then paste it into Notes or a message to keep it.</p>
+<section class="card collapsed" data-key="export">
+  <div class="head"><div class="htitle"><h2>Export</h2><span class="count">Copy your full history</span></div></div>
+  <p class="tip" style="margin:0 0 8px">Copy your full history as text, then paste it into Notes or a message to keep it.</p>
   <textarea id="export" readonly></textarea>
-  <div class="row">
+  <div class="row" style="margin-top:10px">
     <button id="copy">Copy export</button>
     <button class="ghost" id="refresh">Refresh export</button>
   </div>
@@ -236,6 +266,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
   if (!store.phaseStart) store.phaseStart = new Date().toISOString();
   function save(){ try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
 
+  // Which day cards are open right now. Everything starts closed on page load.
+  var openKeys = {};
   var pendingPR = null;
 
   function escapeHtml(s){
@@ -268,11 +300,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
     head.setAttribute('aria-expanded', 'false');
     head.textContent = e.group + ' · ' + e.minutes + ' min ▸';
     var sub = document.createElement('ul');
-    sub.className = 'subs';
+    sub.className = 'sub-list';
     sub.hidden = true;
     e.items.forEach(function(it){
       var s = document.createElement('li');
-      s.className = 'sub';
+      s.className = 'gsub';
       var lab = document.createElement('label');
       var cb = document.createElement('input');
       cb.type = 'checkbox';
@@ -305,9 +337,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
       var sec = document.createElement('section');
       sec.className = 'card';
       sec.dataset.day = day;
-      sec.innerHTML = '<div class="head"><h2>' + escapeHtml(day) + '</h2><span class="count"></span></div>' +
+      sec.dataset.key = day;
+      if (!openKeys[day]) sec.classList.add('collapsed');
+      sec.innerHTML = '<div class="head"><div class="htitle"><h2>' + escapeHtml(day) + '</h2><span class="count"></span></div></div>' +
         '<div class="bar"><i></i></div>' +
-        '<p class="tip" style="margin:0 0 10px">' + escapeHtml(OVER[di]) + '</p>' +
+        '<p class="tip">' + escapeHtml(OVER[di]) + '</p>' +
         '<div class="when-row"><label>Date and time <input type="datetime-local" class="when"></label></div>';
       var ul = document.createElement('ul');
       phase.days[di].forEach(function(e){
@@ -374,7 +408,6 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
       sb.type = 'button';
       sb.className = 'save-day';
       sb.textContent = 'Save day';
-      sb.style.marginTop = '10px';
       sec.appendChild(sb);
       daysEl.appendChild(sec);
     });
@@ -416,9 +449,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
     if (pendingPR) msg = 'New PR: ' + pendingPR + '. You can switch phases early if you want to.';
     else if (due) msg = 'You have finished 4 weeks in this phase. Time to switch.';
     document.getElementById('phase').innerHTML =
-      '<h3>' + escapeHtml(ph.name) + '</h3>' +
-      '<p class="tip" style="margin:0">Week ' + Math.min(wk, 4) + ' of 4</p>' +
-      (msg ? '<div class="info" style="margin-top:10px">' + escapeHtml(msg) + '</div>' : '') +
+      '<div class="head"><div class="htitle"><h2>' + escapeHtml(ph.name) + '</h2><span class="count">Week ' + Math.min(wk, 4) + ' of 4</span></div></div>' +
+      (msg ? '<div class="phase-msg">' + escapeHtml(msg) + '</div>' : '') +
       '<div class="row"><button id="switch">Switch to ' + escapeHtml(next.name) + '</button></div>';
   }
 
@@ -432,17 +464,18 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 
   function renderPRs(){
     var box = document.getElementById('prs');
-    if (!store.prs.length) { box.innerHTML = '<p class="tip" style="margin:0">No PRs yet. Log a weight higher than your last best on any lift to set one.</p>'; return; }
+    document.getElementById('prcount').textContent = store.prs.length ? store.prs.length + ' total' : '';
+    if (!store.prs.length) { box.innerHTML = '<p class="tip">No PRs yet. Log a weight higher than your last best on any lift to set one.</p>'; return; }
     var html = '';
     store.prs.slice().reverse().forEach(function(p){
-      html += '<div class="prline"><span><span class="pr">PR</span> ' + escapeHtml(p.label) + ' at ' + escapeHtml(p.weight) + ' lb</span><span style="color:var(--muted)">' + fmt(p.at) + '</span></div>';
+      html += '<div class="prline"><span><span class="pr">PR</span> ' + escapeHtml(p.label) + ' at ' + escapeHtml(p.weight) + ' lb</span><span class="meta">' + fmt(p.at) + '</span></div>';
     });
     box.innerHTML = html;
   }
 
   function renderHistory(){
     var box = document.getElementById('history');
-    if (!store.log.length) { box.innerHTML = '<p class="tip" style="margin:0">Nothing logged yet. Tick an exercise to start.</p>'; return; }
+    if (!store.log.length) { box.innerHTML = '<p class="tip">Nothing logged yet. Tick an exercise to start.</p>'; return; }
     var groups = {}, order = [];
     store.log.slice().reverse().forEach(function(e){
       var k = dayKey(e.at);
@@ -455,8 +488,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
       groups[k].forEach(function(e){
         var on = e.action === 'checked';
         html += '<div class="entry"><span class="time">' + timeOnly(e.at) + '</span>' +
-          '<span class="ev"><b>' + escapeHtml(e.label) + '</b><br><span style="color:var(--muted)">' + escapeHtml(e.day) + '</span></span>' +
-          '<span class="tag' + (on ? '' : ' off') + '">' + (on ? 'done' : 'unchecked') + '</span> <button class="del-log" data-i="' + store.log.indexOf(e) + '" style="padding:4px 8px;font-size:.8rem;background:none;border:1px solid var(--line);color:var(--muted)">Delete</button></div>';
+          '<span class="ev"><b>' + escapeHtml(e.label) + '</b><br><span class="meta">' + escapeHtml(e.day) + '</span></span>' +
+          '<span class="tag' + (on ? '' : ' off') + '">' + (on ? 'done' : 'unchecked') + '</span></div>';
       });
     });
     box.innerHTML = html;
@@ -481,7 +514,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
     document.getElementById('export').value = lines.join('\n');
   }
 
-  // Save day: log one dated session summary for that day card
+  // Save day: log one dated session summary for that day card, then clear that day
   daysEl.addEventListener('click', function(ev){
     var b = ev.target.closest ? ev.target.closest('.save-day') : null;
     if (!b) return;
@@ -581,7 +614,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
       if (!weeks[k]) { weeks[k] = { start: ws, list: [] }; order.push(k); }
       weeks[k].list.push(s);
     });
-    var html = '<h3>Weekly progress</h3>';
+    var html = '<h3 style="margin-top:4px">Weekly progress</h3>';
     order.slice().reverse().forEach(function(k){
       var w = weeks[k];
       var done = 0, total = 0;
@@ -589,9 +622,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
       html += '<div class="day-title">Week of ' + w.start.toLocaleDateString('en-US', { month:'short', day:'numeric' }) + ' · ' + w.list.length + ' session' + (w.list.length === 1 ? '' : 's') + ' · ' + done + ' of ' + total + ' done</div>';
       w.list.slice().reverse().forEach(function(s){
         var extra = '';
-        if (s.weights && s.weights.length) extra += '<br><span style="color:var(--muted)">Weights: ' + escapeHtml(s.weights.join(', ')) + '</span>';
-        if (s.rated && s.rated.length) extra += '<br><span style="color:var(--muted)">Rated: ' + escapeHtml(s.rated.join(', ')) + '</span>';
-        html += '<div class="prline" style="display:block"><b>' + escapeHtml(s.day) + '</b> · ' + escapeHtml(s.done + ' of ' + s.total + ' done') + ' · <span style="color:var(--muted)">' + fmt(s.at) + '</span>' + extra + '<br><button class="del-sess" data-i="' + store.sessions.indexOf(s) + '" style="margin-top:6px;padding:6px 10px;font-size:.85rem;background:none;border:1px solid var(--line);color:var(--muted)">Delete session</button></div>';
+        if (s.weights && s.weights.length) extra += '<br><span class="meta">Weights: ' + escapeHtml(s.weights.join(', ')) + '</span>';
+        if (s.rated && s.rated.length) extra += '<br><span class="meta">Rated: ' + escapeHtml(s.rated.join(', ')) + '</span>';
+        html += '<div class="prline block"><b>' + escapeHtml(s.day) + '</b> · ' + escapeHtml(s.done + ' of ' + s.total + ' done') + ' · <span class="meta">' + fmt(s.at) + '</span>' + extra + '</div>';
       });
     });
     box.innerHTML = html;
@@ -599,10 +632,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 
   function renderNotes(){
     var box = document.getElementById('notelist');
-    if (!store.notes || !store.notes.length) { box.innerHTML = '<p class="tip" style="margin:0">No notes yet.</p>'; return; }
+    if (!store.notes || !store.notes.length) { box.innerHTML = '<p class="tip">No notes yet.</p>'; return; }
     var html = '';
     store.notes.slice().reverse().forEach(function(n){
-      html += '<div class="prline" style="display:block"><span style="color:var(--muted);font-size:.85rem">' + fmt(n.at) + '</span><div>' + escapeHtml(n.text).replace(/\n/g, '<br>') + '</div></div>';
+      html += '<div class="prline block"><span class="meta" style="font-size:.85rem">' + fmt(n.at) + '</span><div>' + escapeHtml(n.text).replace(/\n/g, '<br>') + '</div></div>';
     });
     box.innerHTML = html;
   }
@@ -616,30 +649,27 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
     renderNotes();
   });
 
-  // Delete a saved session, delete one history entry, or clear everything
+  // Clear all history (the only delete control left)
   document.addEventListener('click', function(e){
-    var d = e.target.closest ? e.target.closest('.del-sess, .del-log') : null;
-    if (d) {
-      var i = parseInt(d.dataset.i, 10);
-      if (d.classList.contains('del-sess')) { store.sessions.splice(i, 1); }
-      else { store.log.splice(i, 1); }
-      save(); refreshCards(); renderHistory(); renderSessions(); buildExport();
-      return;
-    }
-    if (e.target.id === 'clearall') {
-      if (!confirm('Delete all logged history and saved sessions?')) return;
-      store.log = [];
-      store.sessions = [];
-      save(); refreshCards(); renderHistory(); renderSessions(); buildExport();
-    }
+    if (e.target.id !== 'clearall') return;
+    if (!confirm('Delete all logged history and saved sessions?')) return;
+    store.log = [];
+    store.sessions = [];
+    save(); refreshCards(); renderHistory(); renderSessions(); buildExport();
   });
 
-  // Tap any card heading to collapse or expand that card
+  // Tap any card header to open or close that card
   document.addEventListener('click', function(e){
-    var t = e.target.closest ? e.target.closest('.card > .head, .card > h3') : null;
-    if (!t) return;
+    var h = e.target.closest ? e.target.closest('.card > .head') : null;
+    if (!h) return;
     if (e.target.closest('button,select,input,textarea,label,a')) return;
-    t.parentNode.classList.toggle('collapsed');
+    var card = h.parentNode;
+    card.classList.toggle('collapsed');
+    var key = card.dataset.key;
+    if (key && key.indexOf('Day') === 0) {
+      if (card.classList.contains('collapsed')) delete openKeys[key];
+      else openKeys[key] = true;
+    }
   });
 
   buildDays();
@@ -653,4 +683,3 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 </script>
 </body>
 </html>
-
