@@ -506,6 +506,24 @@ textarea{width:100%; min-height:110px; padding:12px; border:1px solid var(--line
       lines.push('', 'PERSONAL RECORDS');
       store.prs.forEach(function(p){ lines.push(fmt(p.at) + ' | ' + p.label + ' | ' + p.weight + ' lb'); });
     }
+    if (store.sessions && store.sessions.length) {
+      lines.push('', 'SAVED DAYS');
+      store.sessions.forEach(function(s){
+        lines.push(fmt(s.at) + ' | ' + s.day + ' | ' + s.done + ' of ' + s.total + ' done');
+        if (s.items && s.items.length) lines.push('  Done: ' + s.items.join('; '));
+        if (s.weights && s.weights.length) lines.push('  Weights: ' + s.weights.join('; '));
+        if (s.rated && s.rated.length) lines.push('  Effort: ' + s.rated.join('; '));
+      });
+    }
+    var dkeys = Object.keys(store.diff).filter(function(k){ return store.diff[k]; });
+    if (dkeys.length) {
+      lines.push('', 'EFFORT RATINGS (current, not yet saved)');
+      dkeys.forEach(function(k){ lines.push(k.replace(/-/g, ' ') + ': ' + store.diff[k]); });
+    }
+    if (store.notes && store.notes.length) {
+      lines.push('', 'NOTES: HOW IT FELT');
+      store.notes.forEach(function(n){ lines.push(fmt(n.at) + ' | ' + n.text.replace(/\n/g, ' ')); });
+    }
     var wkeys = Object.keys(store.weights).filter(function(k){ return store.weights[k]; });
     if (wkeys.length) {
       lines.push('', 'LAST WEIGHTS (lb)');
